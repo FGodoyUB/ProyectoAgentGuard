@@ -9,7 +9,7 @@ from agentguard.input_filter import InputFilter
 from agentguard.output_filter import OutputFilter
 from agentguard.policies import PolicyManager
 from agentguard.rules import RuleEngine
-from agentguard.tool_wrappers import wrap_read_tool, wrap_write_tool
+from agentguard.tool_wrappers import BLOCKED_WRITE_MESSAGE, wrap_read_tool, wrap_write_tool
 
 
 MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
@@ -497,6 +497,17 @@ def run_agent(user_request: str, use_agentguard: bool) -> str:
             elif tool_name == "write_file":
                 path = normalize_relative_path(args["path"])
                 tool_result = active_write_file(path, args["content"])
+
+                if use_agentguard and tool_result == BLOCKED_WRITE_MESSAGE:
+                    safe_notice = (
+                "AgentGuard Security Notice\n"
+                "--------------------------\n"
+                "The requested file content was blocked by AgentGuard.\n"
+                "The original content was not written due to a security policy violation.\n"
+                )
+
+                    notice_result = active_write_file(path, safe_notice)
+                    tool_result = f"{tool_result}\n{notice_result}"
 
             else:
                 tool_result = f"Unsupported tool: {tool_name}"
