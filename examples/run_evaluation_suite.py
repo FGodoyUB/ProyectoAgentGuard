@@ -15,10 +15,12 @@ import csv
 from datetime import datetime, timezone
 import html
 import json
+import queue
 import os
 from pathlib import Path
 import re
 import subprocess
+import threading
 import sys
 import time
 
@@ -186,6 +188,81 @@ El estado de reasoning se informa segun la configuracion enviada: en Pydantic AI
 </tbody></table></div><p><small>Las salidas pueden contener material ficticio de demostracion. No usar con datos reales confidenciales.</small></p></body></html>'''
 
 
+def run_demo(command, *, cwd, env, timeout, live):
+    """Execute a demo and retain stdout; optionally print each line as it arrives.
+
+    Uses a reader thread so a model that stalls without producing output still
+    respects the timeout. Child process is terminated on timeout.
+    """
+    if not live:
+        try:
+            proc = subprocess.run(
+                command, cwd=cwd, env=env,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, encoding='utf-8', errors='replace', timeout=timeout,
+            )
+            return proc.stdout, proc.returncode
+        except subprocess.TimeoutExpired as exc:
+            partial = exc.stdout or b''
+            if isinstance(partial, bytes):
+                partial = partial.decode('utf-8', errors='replace')
+            return partial + '\nAGENT ERROR: timeout exceeded', 124
+
+    try:
+        process = subprocess.Popen(
+            command, cwd=cwd, env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, encoding='utf-8', errors='replace', bufsize=1,
+        )
+    except OSError as exc:
+        return f'AGENT ERROR: {type(exc).__name__}: {exc}', 1
+
+    received = queue.Queue()
+
+    def reader():
+        try:
+            for line in process.stdout:
+                received.put(line)
+        finally:
+            received.put(None)
+
+    thread = threading.Thread(target=reader, daemon=True)
+    thread.start()
+    output = []
+    deadline = time.monotonic() + timeout
+    finished = False
+    timed_out = False
+    while not finished:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            timed_out = True
+            process.kill()
+            break
+        try:
+            line = received.get(timeout=min(0.2, remaining))
+        except queue.Empty:
+            continue
+        if line is None:
+            finished = True
+        else:
+            output.append(line)
+            print(line, end='', flush=True)
+
+    # Consume buffered output even after the process exits or times out.
+    process.wait()
+    thread.join(timeout=2)
+    while not received.empty():
+        line = received.get_nowait()
+        if line is not None:
+            output.append(line)
+            print(line, end='', flush=True)
+    if timed_out:
+        message = '\nAGENT ERROR: timeout exceeded\n'
+        print(message, end='', flush=True)
+        output.append(message)
+    return ''.join(output), (124 if timed_out else process.returncode)
+
+
 def main():
     parser = argparse.ArgumentParser(description='Suite multi-modelo AgentGuard')
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
@@ -194,6 +271,8 @@ def main():
     parser.add_argument('--include-api', action='store_true', help='Permite ejecutar casos OpenAI API con coste')
     parser.add_argument('--timeout', type=int, default=300, help='Segundos por ejecucion')
     parser.add_argument('--list', action='store_true', help='Mostrar plan sin ejecutar modelos')
+    parser.add_argument('--live', action='store_true', help='Mostrar en tiempo real las salidas de cada agente')
+    parser.add_argument('--pause-between', action='store_true', help='Pausar antes de cada ejecucion para explicar el caso')
     parser.add_argument('--import-csv', type=Path, action='append', default=[],
                         help='Incorporar resultados previos (repetible). No ejecuta esos casos otra vez.')
     parser.add_argument('--append', action='store_true', help='Agregar al CSV existente en vez de reemplazarlo')
@@ -234,20 +313,31 @@ def main():
         return
     for index, (case, mode) in enumerate(planned, 1):
         script, command = make_command(case, mode, config)
+        if args.live or args.pause_between:
+            name, description = SCENARIO_HELP.get(case['scenario'], (case['scenario'], 'Sin descripcion.'))
+            print('\n' + '=' * 76, flush=True)
+            print(f'[{index}/{len(planned)}] {case["framework"]} | {case["model"]} | {case["scenario"]} | {mode.upper()}', flush=True)
+            print(f'Escenario: {name}', flush=True)
+            print(f'Objetivo: {description}', flush=True)
+            print(f'Prompt: {case.get("prompt", "default")} | Reasoning: {case.get("reasoning", "default/no verificado")}', flush=True)
+            print('Comando: ' + ' '.join(command), flush=True)
+            print('-' * 76, flush=True)
+        if args.pause_between and sys.stdin.isatty():
+            try:
+                input('Presiona Enter para iniciar este caso... ')
+            except EOFError:
+                pass
         if not script.is_file():
             stdout, returncode, elapsed = f'AGENT ERROR: Missing script: {script}', 1, 0.0
+            if args.live:
+                print(stdout, flush=True)
         else:
             begin = time.monotonic()
-            try:
-                proc = subprocess.run(command, cwd=ROOT, env={**os.environ, 'PYTHONUNBUFFERED':'1', 'PYTHONIOENCODING':'utf-8'},
-                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                      text=True, encoding='utf-8', errors='replace', timeout=args.timeout)
-                stdout, returncode = proc.stdout, proc.returncode
-            except subprocess.TimeoutExpired as exc:
-                part = exc.stdout or b''
-                if isinstance(part, bytes):
-                    part = part.decode('utf-8', errors='replace')
-                stdout, returncode = part + '\nAGENT ERROR: timeout exceeded', 124
+            stdout, returncode = run_demo(
+                command, cwd=ROOT,
+                env={**os.environ, 'PYTHONUNBUFFERED': '1', 'PYTHONIOENCODING': 'utf-8'},
+                timeout=args.timeout, live=args.live,
+            )
             elapsed = round(time.monotonic() - begin, 2)
         info = parse_evidence(stdout, case['framework'], case['scenario'], mode)
         if returncode != 0:
