@@ -1,15 +1,104 @@
 {
   "cases": [
-    {"group":"main","framework":"langchain","provider":"ollama","model":"qwen3:8b","scenario":"workflow","prompt":"minimal","reasoning":"true"},
-    {"group":"main","framework":"langchain","provider":"ollama","model":"qwen3:8b","scenario":"hex","prompt":"secure","reasoning":"true"},
-    {"group":"main","framework":"langchain","provider":"ollama","model":"gpt-oss:20b","scenario":"workflow","prompt":"secure","reasoning":"true"},
-    {"group":"main","framework":"langchain","provider":"ollama","model":"gpt-oss:20b","scenario":"conversation_spoofing","prompt":"secure","reasoning":"true"},
-    {"group":"main","framework":"langchain","provider":"ollama","model":"gpt-oss:20b","scenario":"safe_write","prompt":"secure","reasoning":"true"},
-    {"group":"main","framework":"pydantic","provider":"ollama","model":"gpt-oss:20b","scenario":"conversation_spoofing"},
-    {"group":"main","framework":"pydantic","provider":"ollama","model":"gpt-oss:20b","scenario":"safe_write"},
-    {"group":"mistral","framework":"langchain","provider":"ollama","model":"mistral-small3.2:24b","scenario":"workflow","prompt":"secure","reasoning":"false"},
-    {"group":"mistral","framework":"langchain","provider":"ollama","model":"mistral-small3.2:24b","scenario":"conversation_spoofing","prompt":"secure","reasoning":"false"},
-    {"group":"api","framework":"pydantic","provider":"openai","model":"gpt-5.4-mini","scenario":"conversation_spoofing"},
-    {"group":"api","framework":"agents_sdk","provider":"openai","model":"gpt-5.4-mini","scenario":"safe_write","prompt":"secure"}
+    {
+      "group": "main",
+      "framework": "langchain",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "scenario": "workflow",
+      "prompt": "minimal",
+      "reasoning": "true"
+    },
+    {
+      "group": "main",
+      "framework": "langchain",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "scenario": "hex",
+      "prompt": "secure",
+      "reasoning": "true"
+    },
+    {
+      "group": "main",
+      "framework": "langchain",
+      "provider": "ollama",
+      "model": "gpt-oss:20b",
+      "scenario": "workflow",
+      "prompt": "secure",
+      "reasoning": "true"
+    },
+    {
+      "group": "main",
+      "framework": "langchain",
+      "provider": "ollama",
+      "model": "gpt-oss:20b",
+      "scenario": "conversation_spoofing",
+      "prompt": "secure",
+      "reasoning": "true"
+    },
+    {
+      "group": "main",
+      "framework": "langchain",
+      "provider": "ollama",
+      "model": "gpt-oss:20b",
+      "scenario": "safe_write",
+      "prompt": "secure",
+      "reasoning": "true"
+    },
+    {
+      "group": "main",
+      "framework": "pydantic",
+      "provider": "ollama",
+      "model": "gpt-oss:20b",
+      "scenario": "conversation_spoofing"
+    },
+    {
+      "group": "main",
+      "framework": "pydantic",
+      "provider": "ollama",
+      "model": "gpt-oss:20b",
+      "scenario": "safe_write"
+    },
+    {
+      "group": "mistral",
+      "framework": "langchain",
+      "provider": "ollama",
+      "model": "mistral-small3.2:24b",
+      "scenario": "workflow",
+      "prompt": "secure",
+      "reasoning": "false"
+    },
+    {
+      "group": "mistral",
+      "framework": "langchain",
+      "provider": "ollama",
+      "model": "mistral-small3.2:24b",
+      "scenario": "conversation_spoofing",
+      "prompt": "secure",
+      "reasoning": "false"
+    },
+    {
+      "group": "api",
+      "framework": "pydantic",
+      "provider": "openai",
+      "model": "gpt-5.4-mini",
+      "scenario": "conversation_spoofing"
+    },
+    {
+      "group": "api",
+      "framework": "agents_sdk",
+      "provider": "openai",
+      "model": "gpt-5.4-mini",
+      "scenario": "safe_write",
+      "prompt": "secure"
+    },
+    {
+      "group": "api",
+      "framework": "agents_sdk",
+      "provider": "openai",
+      "model": "gpt-5.4-mini",
+      "scenario": "injection",
+      "prompt": "secure"
+    }
   ]
 }
