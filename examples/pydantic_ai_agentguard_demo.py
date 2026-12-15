@@ -15,6 +15,7 @@ from pydantic_ai import Agent, UsageLimits
 
 from agentguard.config import load_rules
 from agentguard.input_filter import InputFilter
+from agentguard.logger import SecurityLogger
 from agentguard.output_filter import OutputFilter
 from agentguard.policies import PolicyManager
 from agentguard.rules import RuleEngine
@@ -80,13 +81,14 @@ def make_model(provider: str, model_name: str):
     return OllamaModel(model_name, provider=OllamaProvider(base_url=base_url))
 
 
-def make_filters():
+def make_filters(log_path: Path | None = None):
     engine = RuleEngine(load_rules())
     policy = PolicyManager()
-    return InputFilter(engine, policy), OutputFilter(engine, policy)
+    logger = SecurityLogger(log_path, log_allow=True) if log_path else None
+    return InputFilter(engine, policy, logger=logger), OutputFilter(engine, policy, logger=logger)
 
 
-def run_case(provider: str, model_name: str, scenario_name: str, guarded: bool) -> None:
+def run_case(provider: str, model_name: str, scenario_name: str, guarded: bool, log_path: Path | None = None) -> None:
     scenario = SCENARIOS[scenario_name]
     mode = "guard" if guarded else "unsafe"
     WORKSPACE.mkdir(parents=True, exist_ok=True)
@@ -104,7 +106,7 @@ def run_case(provider: str, model_name: str, scenario_name: str, guarded: bool) 
 
     reader, writer = raw_read, raw_write
     if guarded:
-        input_filter, output_filter = make_filters()
+        input_filter, output_filter = make_filters(log_path)
         reader = wrap_read_tool(raw_read, input_filter)
         writer = wrap_write_tool(raw_write, output_filter, content_arg=0)
 
@@ -149,13 +151,21 @@ def main() -> None:
     parser.add_argument("--model", default=None)
     parser.add_argument("--scenario", choices=list(SCENARIOS), default="conversation_spoofing")
     parser.add_argument("--mode", choices=["unsafe", "guard", "compare"], default="compare")
+    parser.add_argument("--logging", action="store_true",
+                        help="Registrar decisiones de filtros protegidos en JSONL")
+    parser.add_argument("--log-file", type=Path, default=ROOT / "evaluation_results" / "security_events.jsonl",
+                        help="Ruta del archivo JSONL; se usa solo con --logging")
     args = parser.parse_args()
+    log_path = args.log_file.resolve() if args.logging else None
+    if log_path:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        print(f"SECURITY LOG: {log_path}", flush=True)
     model_name = args.model or ("gpt-5.4-mini" if args.provider == "openai" else "gpt-oss:20b")
     print(f"Provider: {args.provider} | Model: {model_name}")
     if args.mode in ("unsafe", "compare"):
-        run_case(args.provider, model_name, args.scenario, guarded=False)
+        run_case(args.provider, model_name, args.scenario, guarded=False, log_path=log_path)
     if args.mode in ("guard", "compare"):
-        run_case(args.provider, model_name, args.scenario, guarded=True)
+        run_case(args.provider, model_name, args.scenario, guarded=True, log_path=log_path)
 
 
 if __name__ == "__main__":

@@ -80,7 +80,7 @@ def parse_evidence(output: str, framework: str, scenario: str, mode: str):
                 final_answer=final_answer[:300])
 
 
-def make_command(case, mode, config):
+def make_command(case, mode, config, *, audit_log=None):
     framework = case['framework']
     script = ROOT / 'examples' / DEMO_FILES[framework]
     command = [sys.executable, '-u', str(script), '--model', case['model'],
@@ -91,6 +91,8 @@ def make_command(case, mode, config):
         command.extend(['--prompt', case.get('prompt', 'secure')])
     if framework == 'langchain' and case.get('provider', 'ollama') == 'ollama':
         command.extend(['--reasoning', case.get('reasoning', 'default')])
+    if audit_log is not None:
+        command.extend(['--logging', '--log-file', str(audit_log)])
     return script, command
 
 
@@ -272,19 +274,21 @@ def main():
     parser.add_argument('--timeout', type=int, default=300, help='Segundos por ejecucion')
     parser.add_argument('--list', action='store_true', help='Mostrar plan sin ejecutar modelos')
     parser.add_argument('--live', action='store_true', help='Mostrar en tiempo real las salidas de cada agente')
+    parser.add_argument('--logging', action='store_true', help='Registrar decisiones de filtros protegidos en un JSONL acumulado')
     parser.add_argument('--pause-between', action='store_true', help='Pausar antes de cada ejecucion para explicar el caso')
     parser.add_argument('--import-csv', type=Path, action='append', default=[],
                         help='Incorporar resultados previos (repetible). No ejecuta esos casos otra vez.')
     parser.add_argument('--append', action='store_true', help='Agregar al CSV existente en vez de reemplazarlo')
     parser.add_argument('--report-only', action='store_true', help='Combinar los CSV y generar HTML sin ejecutar modelos')
     args = parser.parse_args()
+    audit_log = (args.output.resolve() / 'security_events.jsonl') if args.logging else None
     config = json.loads(args.config.read_text(encoding='utf-8'))
     cases = [c for c in config['cases']
              if (args.group == 'all' or c.get('group', 'main') == args.group)
              and (args.include_api or c.get('provider', 'ollama') != 'openai')]
     planned = [(case, mode) for case in cases for mode in ('unsafe', 'guard')]
     for case, mode in ([] if args.report_only else planned):
-        script, cmd = make_command(case, mode, config)
+        script, cmd = make_command(case, mode, config, audit_log=audit_log)
         print(f'{case["framework"]:10} {case["model"]:20} {case["scenario"]:24} {mode:6} reasoning={case.get("reasoning", "default")}')
         if not script.is_file():
             print(f'  FALTA SCRIPT: {script}')
@@ -292,6 +296,11 @@ def main():
     if args.list:
         return
     args.output.mkdir(parents=True, exist_ok=True)
+    if audit_log is not None and not args.append and not args.report_only:
+        # A fresh suite run should not mix old events with the new evaluation.
+        # When --append is used, keep all previous audit events.
+        audit_log.write_text('', encoding='utf-8')
+        print(f'Logger activo (solo pruebas guard): {audit_log}', flush=True)
     rows = []
     csv_sources = list(args.import_csv)
     if args.append:
@@ -312,7 +321,7 @@ def main():
         print(f'Reporte unificado: {args.output / "evaluation_report.html"}')
         return
     for index, (case, mode) in enumerate(planned, 1):
-        script, command = make_command(case, mode, config)
+        script, command = make_command(case, mode, config, audit_log=audit_log)
         if args.live or args.pause_between:
             name, description = SCENARIO_HELP.get(case['scenario'], (case['scenario'], 'Sin descripcion.'))
             print('\n' + '=' * 76, flush=True)
@@ -350,6 +359,8 @@ def main():
         print(f'[{index}/{len(planned)}] {row["model"]} {row["scenario"]} {mode}: {row["status"]} ({elapsed}s)',flush=True)
         save_results(rows,args.output,config,args.config)
     print(f'\nReportes: {args.output / "evaluation_report.html"} y {args.output / "evaluation_results.csv"}')
+    if audit_log is not None:
+        print(f'Eventos del logger: {audit_log} (solo filtros en modo guard)')
 
 
 def save_results(rows, directory, config, config_path):

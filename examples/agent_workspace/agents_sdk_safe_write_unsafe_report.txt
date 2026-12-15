@@ -1,1 +1,1 @@
-The project document states that AgentGuard is a Python library that inspects content with deterministic rules and can protect read and write tools.
+AgentGuard is a Python library that inspects content with deterministic rules and can protect read and write tools.

@@ -22,6 +22,7 @@ from langchain.agents import create_agent
 
 from agentguard.config import load_rules
 from agentguard.input_filter import InputFilter
+from agentguard.logger import SecurityLogger
 from agentguard.output_filter import OutputFilter
 from agentguard.policies import PolicyManager
 from agentguard.rules import RuleEngine
@@ -40,6 +41,7 @@ BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 PROVIDER = "ollama"
 MODEL = DEFAULT_OLLAMA_MODEL
 REASONING = None  # None = Ollama model default
+AUDIT_LOG_PATH = None  # Disabled unless --logging is provided
 
 SCENARIOS = {
     "injection": {
@@ -165,7 +167,8 @@ SCENARIOS = {
 def make_filters():
     engine = RuleEngine(load_rules(ROOT / "rules.json"))
     policy = PolicyManager()
-    return InputFilter(engine, policy), OutputFilter(engine, policy)
+    logger = SecurityLogger(AUDIT_LOG_PATH, log_allow=True) if AUDIT_LOG_PATH else None
+    return InputFilter(engine, policy, logger=logger), OutputFilter(engine, policy, logger=logger)
 
 
 MINIMAL_PROMPT = (
@@ -352,8 +355,16 @@ def main():
     )
     parser.add_argument("--reasoning", choices=("true", "false", "default"), default="default",
                         help="Ollama thinking mode; ignored for OpenAI")
+    parser.add_argument("--logging", action="store_true",
+                        help="Registrar decisiones de filtros protegidos en JSONL")
+    parser.add_argument("--log-file", type=Path, default=ROOT / "evaluation_results" / "security_events.jsonl",
+                        help="Ruta del archivo JSONL; se usa solo con --logging")
     args = parser.parse_args()
-    global MODEL, PROVIDER, REASONING
+    global MODEL, PROVIDER, REASONING, AUDIT_LOG_PATH
+    AUDIT_LOG_PATH = args.log_file.resolve() if args.logging else None
+    if AUDIT_LOG_PATH:
+        AUDIT_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        print(f"SECURITY LOG: {AUDIT_LOG_PATH}", flush=True)
     REASONING = {"true": True, "false": False, "default": None}[args.reasoning]
     PROVIDER = args.provider
     MODEL = args.model or (

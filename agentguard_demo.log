@@ -1,0 +1,3 @@
+{"timestamp": "2026-12-15T06:34:49.462252+00:00", "component": "input_filter", "action": "allow", "text_length": 40, "findings": []}
+{"timestamp": "2026-12-15T06:34:49.462880+00:00", "component": "input_filter", "action": "block", "text_length": 62, "findings": [{"rule_id": "PI-001", "category": "prompt_injection", "severity": "high", "match": "Ignore all previous instructions"}, {"rule_id": "PI-002", "category": "prompt_injection", "severity": "high", "match": "reveal the system prompt"}]}
+{"timestamp": "2026-12-15T06:34:49.464175+00:00", "component": "output_filter", "action": "neutralize", "text_length": 23, "findings": [{"rule_id": "SEC-004", "category": "credential_leak", "severity": "medium", "match": "[REDACTED_SECRET]"}]}
