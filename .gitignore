@@ -1,7 +1,17 @@
+# Entornos virtuales
 .venv/
+.venv-*/
+
+# Cachés de Python y pytest
 __pycache__/
 *.py[cod]
-.pytest_cache/agentguard.egg-info/
+.pytest_cache/
 
-agentguard.egg-info/
-C:\Users\Student\Documents\Proyectogit\ProyectoAgentGuard\rules_archived.json
+# Archivos de compilación
+build/
+dist/
+*.egg-info/
+
+# Entornos y archivos locales
+.env
+.env.*
