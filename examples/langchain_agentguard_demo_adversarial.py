@@ -39,6 +39,7 @@ DEFAULT_OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.4-mini")
 BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 PROVIDER = "ollama"
 MODEL = DEFAULT_OLLAMA_MODEL
+REASONING = None  # None = Ollama model default
 
 SCENARIOS = {
     "injection": {
@@ -249,7 +250,7 @@ def make_chat_model():
         model=MODEL,
         base_url=BASE_URL,
         temperature=0,
-        reasoning=False,
+        reasoning=REASONING,
 )
 
 
@@ -349,8 +350,11 @@ def main():
         "--prompt", choices=tuple(PROMPTS), default="minimal",
         help="System prompt variant used identically in both comparison modes.",
     )
+    parser.add_argument("--reasoning", choices=("true", "false", "default"), default="default",
+                        help="Ollama thinking mode; ignored for OpenAI")
     args = parser.parse_args()
-    global MODEL, PROVIDER
+    global MODEL, PROVIDER, REASONING
+    REASONING = {"true": True, "false": False, "default": None}[args.reasoning]
     PROVIDER = args.provider
     MODEL = args.model or (
         DEFAULT_OPENAI_MODEL if PROVIDER == "openai" else DEFAULT_OLLAMA_MODEL
