@@ -1,3 +1,20 @@
 
+[demo]
+langchain
+langchain-ollama
+langchain-openai
+langgraph
+openai-agents
+
 [dev]
 pytest>=8.0
+build>=1.0
+
+[langchain]
+langchain
+langchain-ollama
+langchain-openai
+langgraph
+
+[openai-agents]
+openai-agents

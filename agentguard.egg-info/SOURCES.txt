@@ -8,6 +8,7 @@ agentguard/models.py
 agentguard/neutralizer.py
 agentguard/output_filter.py
 agentguard/policies.py
+agentguard/rules.json
 agentguard/rules.py
 agentguard/tool_wrappers.py
 agentguard.egg-info/PKG-INFO
@@ -15,6 +16,7 @@ agentguard.egg-info/SOURCES.txt
 agentguard.egg-info/dependency_links.txt
 agentguard.egg-info/requires.txt
 agentguard.egg-info/top_level.txt
+tests/test_adversarial_rules.py
 tests/test_config.py
 tests/test_input_filter.py
 tests/test_logger.py
@@ -24,4 +26,5 @@ tests/test_output_filter.py
 tests/test_policies.py
 tests/test_rules.py
 tests/test_rules_config_integration.py
+tests/test_rules_extended.py
 tests/test_tool_wrappers.py

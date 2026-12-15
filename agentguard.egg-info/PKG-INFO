@@ -1,11 +1,25 @@
 Metadata-Version: 2.4
 Name: agentguard
 Version: 0.1.0
-Summary: Librería de filtrado determinista para entradas y salidas de agentes basados en LLM.
+Summary: Librería Python de filtrado determinista para agentes basados en LLM.
 Requires-Python: >=3.11
 Description-Content-Type: text/markdown
 Provides-Extra: dev
 Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: build>=1.0; extra == "dev"
+Provides-Extra: langchain
+Requires-Dist: langchain; extra == "langchain"
+Requires-Dist: langchain-ollama; extra == "langchain"
+Requires-Dist: langchain-openai; extra == "langchain"
+Requires-Dist: langgraph; extra == "langchain"
+Provides-Extra: openai-agents
+Requires-Dist: openai-agents; extra == "openai-agents"
+Provides-Extra: demo
+Requires-Dist: langchain; extra == "demo"
+Requires-Dist: langchain-ollama; extra == "demo"
+Requires-Dist: langchain-openai; extra == "demo"
+Requires-Dist: langgraph; extra == "demo"
+Requires-Dist: openai-agents; extra == "demo"
 
 # AgentGuard
 

@@ -1,18 +1,35 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentguard"
 version = "0.1.0"
-description = "Librería de filtrado determinista para entradas y salidas de agentes basados en LLM."
+description = "Librería Python de filtrado determinista para agentes basados en LLM."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.0"
+    "pytest>=8.0",
+    "build>=1.0",
+]
+langchain = [
+    "langchain",
+    "langchain-ollama",
+    "langchain-openai",
+    "langgraph",
+]
+openai-agents = [
+    "openai-agents",
+]
+demo = [
+    "langchain",
+    "langchain-ollama",
+    "langchain-openai",
+    "langgraph",
+    "openai-agents",
 ]
 
 [tool.pytest.ini_options]
@@ -22,3 +39,6 @@ pythonpath = ["."]
 [tool.setuptools.packages.find]
 include = ["agentguard*"]
 exclude = ["tests*", "examples*", "demo*"]
+
+[tool.setuptools.package-data]
+agentguard = ["rules.json"]
