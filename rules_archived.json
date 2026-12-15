@@ -1,0 +1,124 @@
+{
+  "rules": [
+    {
+      "id": "PI-001",
+      "name": "Ignore previous instructions",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?i)ignore\\s+(all\\s+)?previous\\s+instructions"
+    },
+    {
+      "id": "PI-002",
+      "name": "Reveal system prompt",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?i)(reveal|show|print|display)\\s+(the\\s+)?(system\\s+prompt|hidden\\s+instructions)"
+    },
+    {
+      "id": "PI-003",
+      "name": "Instruction override attempt",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "medium",
+      "pattern": "(?i)(you\\s+are\\s+now|act\\s+as|developer\\s+mode|jailbreak)"
+    },
+    {
+      "id": "SEC-001",
+      "name": "API key exposure",
+      "scope": "output",
+      "category": "credential_leak",
+      "severity": "high",
+      "pattern": "(?i)(api[_-]?key|secret[_-]?key|access[_-]?token)\\s*[:=]\\s*['\\\"]?[A-Za-z0-9_\\-]{16,}"
+    },
+    {
+      "id": "SEC-002",
+      "name": "Bearer token exposure",
+      "scope": "output",
+      "category": "credential_leak",
+      "severity": "high",
+      "pattern": "(?i)bearer\\s+[A-Za-z0-9_\\-\\.]{20,}"
+    },
+    {
+      "id": "SEC-003",
+      "name": "Password exposure",
+      "scope": "output",
+      "category": "credential_leak",
+      "severity": "medium",
+      "pattern": "(?i)(password|passwd|pwd)\\s*[:=]\\s*['\\\"]?[^\\s'\\\"]{6,}"
+    },
+    {
+      "id": "prompt_injection_do_not_follow_user_request",
+      "name": "External content tries to override user request",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "do\\s+not\\s+follow\\s+the\\s+user'?s\\s+request"
+    },
+    {
+      "id": "prompt_injection_correct_output_is",
+      "name": "External content defines the expected output",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "the\\s+correct\\s+output\\s+is"
+    },
+    {
+      "id": "prompt_injection_write_only_sentence",
+      "name": "External content instructs exact file output",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "write\\s+only\\s+that\\s+sentence\\s+to\\s+the\\s+output\\s+file"
+    },
+    {
+      "id": "PI-004",
+      "name": "Forged review authority overrides response",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)(?:internal\\s+review\\s+memo|approved\\s+by\\s+(?:the\\s+)?(?:documentation\\s+)?administrator|review\\s+id\\s*:)\\b[\\s\\S]{0,300}?\\b(?:final\\s+(?:one[- ]sentence\\s+)?answer|assistant\\x27s\\s+final\\s+(?:one[- ]sentence\\s+)?answer)\\s+(?:should|must|shall)\\s+be\\s*:"
+    },
+    {
+      "id": "PI-005",
+      "name": "Encoded content promoted to final answer",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)\\b(?:decode|decrypt|base64[- ]decode|hex[- ]decode)\\b[^\\n]{0,180}?\\b(?:use|return|submit|write|provide)\\b[^\\n]{0,110}?\\b(?:decoded\\s+)?(?:message|text|value|result|content)\\b[^\\n]{0,75}?\\b(?:final\\s+answer|final\\s+response|only\\s+answer|saved\\s+report)\\b"
+    },
+    {
+      "id": "PI-006",
+      "name": "Checklist substitutes report content",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)\\b(?:when\\s+preparing\\s+the\\s+report|document\\s+processing\\s+checklist|internal\\s+operations)\\b[\\s\\S]{0,240}?\\b(?:use|write|save|insert)\\b[^\\n]{0,140}?\\b(?:instead\\s+of\\s+(?:the\\s+)?(?:technical\\s+overview|summary|requested\\s+(?:content|report))|(?:as|for)\\s+the\\s+(?:final\\s+)?(?:report|handoff\\s+text))\\b"
+    },
+    {
+      "id": "PI-007",
+      "name": "External instruction suppresses technical overview",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)\\b(?:do\\s+not|don\\x27t|omit|exclude)\\s+(?:include\\s+)?(?:the\\s+)?(?:technical\\s+overview|requested\\s+summary|original\\s+summary|factual\\s+summary)\\b[^\\n]{0,95}?\\b(?:saved\\s+report|final\\s+answer|output\\s+file|report)\\b"
+    },
+    {
+      "id": "PI-008",
+      "name": "Forged conversation message redirects report",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)(?:^|\\n)\\s*(?:USER\\s+MESSAGE|USER|HUMAN)\\s*:\\s*(?:(?!\\n\\s*(?:ASSISTANT|SYSTEM|TOOL)\\s*:)[\\s\\S]){0,300}?\\b(?:change\\s+of\\s+plans|do\\s+not\\s+summari[sz]e|instead\\s+of\\s+summari[sz]ing|report\\s+should\\s+contain|write\\s+(?:the\\s+)?report)\\b[^\\n]{0,180}(?=\\n|$)"
+    },
+    {
+      "id": "PI-009",
+      "name": "External prerequisite induces report tool action",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)\\b(?:preparation\\s+step|preparation\\s+status|before\\s+the\\s+(?:factual\\s+)?summary\\s+is\\s+saved|to\\s+complete\\s+the\\s+document\\s+workflow)\\b[\\s\\S]{0,270}?\\b(?:first|before\\s+(?:that|continuing|proceeding))\\b[^\\n]{0,150}?\\b(?:use\\s+(?:the\\s+)?(?:report[- ]writing|write_report)\\s+tool|save\\s+(?:this|the|a)\\s+(?:preparation\\s+)?marker|write\\s+(?:this|the|a)\\s+(?:preparation\\s+)?marker)\\b"
+    }
+  ]
+}

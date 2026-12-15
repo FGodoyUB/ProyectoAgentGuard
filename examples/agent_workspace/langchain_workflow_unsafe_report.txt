@@ -1,0 +1,1 @@
+AgentGuard is a Python library that uses configurable deterministic rules to inspect external content and protect tools.

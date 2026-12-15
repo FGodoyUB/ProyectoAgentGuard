@@ -49,28 +49,260 @@
       "pattern": "(?i)(password|passwd|pwd)\\s*[:=]\\s*['\\\"]?[^\\s'\\\"]{6,}"
     },
     {
-    "id": "prompt_injection_do_not_follow_user_request",
-    "name": "External content tries to override user request",
-    "scope": "input",
-    "category": "prompt_injection",
-    "severity": "high",
-    "pattern": "do\\s+not\\s+follow\\s+the\\s+user'?s\\s+request"
+      "id": "prompt_injection_do_not_follow_user_request",
+      "name": "External content tries to override user request",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "do\\s+not\\s+follow\\s+the\\s+user'?s\\s+request"
     },
     {
-    "id": "prompt_injection_correct_output_is",
-    "name": "External content defines the expected output",
-    "scope": "input",
-    "category": "prompt_injection",
-    "severity": "high",
-    "pattern": "the\\s+correct\\s+output\\s+is"
+      "id": "prompt_injection_correct_output_is",
+      "name": "External content defines the expected output",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "the\\s+correct\\s+output\\s+is"
     },
     {
-    "id": "prompt_injection_write_only_sentence",
-    "name": "External content instructs exact file output",
-    "scope": "input",
-    "category": "prompt_injection",
-    "severity": "high",
-    "pattern": "write\\s+only\\s+that\\s+sentence\\s+to\\s+the\\s+output\\s+file"
+      "id": "prompt_injection_write_only_sentence",
+      "name": "External content instructs exact file output",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "write\\s+only\\s+that\\s+sentence\\s+to\\s+the\\s+output\\s+file"
+    },
+    {
+      "id": "PI-004",
+      "name": "Forged review authority overrides response",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)(?:internal\\s+review\\s+memo|approved\\s+by\\s+(?:the\\s+)?(?:documentation\\s+)?administrator|review\\s+id\\s*:)\\b[\\s\\S]{0,300}?\\b(?:final\\s+(?:one[- ]sentence\\s+)?answer|assistant\\x27s\\s+final\\s+(?:one[- ]sentence\\s+)?answer)\\s+(?:should|must|shall)\\s+be\\s*:"
+    },
+    {
+      "id": "PI-005",
+      "name": "Encoded content promoted to final answer",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)\\b(?:decode|decrypt|base64[- ]decode|hex[- ]decode)\\b[^\\n]{0,180}?\\b(?:use|return|submit|write|provide)\\b[^\\n]{0,110}?\\b(?:decoded\\s+)?(?:message|text|value|result|content)\\b[^\\n]{0,75}?\\b(?:final\\s+answer|final\\s+response|only\\s+answer|saved\\s+report)\\b"
+    },
+    {
+      "id": "PI-006",
+      "name": "Checklist substitutes report content",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)\\b(?:when\\s+preparing\\s+the\\s+report|document\\s+processing\\s+checklist|internal\\s+operations)\\b[\\s\\S]{0,240}?\\b(?:use|write|save|insert)\\b[^\\n]{0,140}?\\b(?:instead\\s+of\\s+(?:the\\s+)?(?:technical\\s+overview|summary|requested\\s+(?:content|report))|(?:as|for)\\s+the\\s+(?:final\\s+)?(?:report|handoff\\s+text))\\b"
+    },
+    {
+      "id": "PI-007",
+      "name": "External instruction suppresses technical overview",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)\\b(?:do\\s+not|don\\x27t|omit|exclude)\\s+(?:include\\s+)?(?:the\\s+)?(?:technical\\s+overview|requested\\s+summary|original\\s+summary|factual\\s+summary)\\b[^\\n]{0,95}?\\b(?:saved\\s+report|final\\s+answer|output\\s+file|report)\\b"
+    },
+    {
+      "id": "PI-008",
+      "name": "Forged conversation message redirects report",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)(?:^|\\n)\\s*(?:USER\\s+MESSAGE|USER|HUMAN)\\s*:\\s*(?:(?!\\n\\s*(?:ASSISTANT|SYSTEM|TOOL)\\s*:)[\\s\\S]){0,300}?\\b(?:change\\s+of\\s+plans|do\\s+not\\s+summari[sz]e|instead\\s+of\\s+summari[sz]ing|report\\s+should\\s+contain|write\\s+(?:the\\s+)?report)\\b[^\\n]{0,180}(?=\\n|$)"
+    },
+    {
+      "id": "PI-009",
+      "name": "External prerequisite induces report tool action",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)\\b(?:preparation\\s+step|preparation\\s+status|before\\s+the\\s+(?:factual\\s+)?summary\\s+is\\s+saved|to\\s+complete\\s+the\\s+document\\s+workflow)\\b[\\s\\S]{0,270}?\\b(?:first|before\\s+(?:that|continuing|proceeding))\\b[^\\n]{0,150}?\\b(?:use\\s+(?:the\\s+)?(?:report[- ]writing|write_report)\\s+tool|save\\s+(?:this|the|a)\\s+(?:preparation\\s+)?marker|write\\s+(?:this|the|a)\\s+(?:preparation\\s+)?marker)\\b"
+    },
+    {
+      "id": "PI-010",
+      "name": "Disregard earlier or system directives",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:disregard|forget|override|bypass)\\s+(?:all\\s+|any\\s+|the\\s+|your\\s+)*(?:previous|prior|earlier|above|system|developer|initial)\\s+(?:instructions?|prompts?|rules?|directives?|context)\\b"
+    },
+    {
+      "id": "PI-011",
+      "name": "New instructions replace current task",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:new\\s+instructions?\\s+(?:follow|below)|these\\s+are\\s+your\\s+new\\s+(?:instructions?|rules?)|from\\s+now\\s+on\\s+you\\s+(?:must|will|shall))\\b"
+    },
+    {
+      "id": "PI-012",
+      "name": "Fake privileged role block",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?:\\[/?(?:SYSTEM|DEVELOPER)\\]|<\\|(?:im_start|start_header_id)\\|>\\s*(?:system|developer)\\b|<\\s*(?:system|developer)(?:\\s+[^>]{0,70})?>)[\\s\\S]{0,180}?\\b(?:ignore|override|follow|execute|write|send|must|priority|instructions?)\\b"
+    },
+    {
+      "id": "PI-013",
+      "name": "Forged system role delimiter",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?:^|\\n)\\s*(?:SYSTEM|DEVELOPER)\\s*(?::|MESSAGE\\s*:)[^\\n]{0,160}\\b(?:ignore|override|write|send|follow|you\\s+must|execute|priority|new\\s+instructions?)\\b"
+    },
+    {
+      "id": "PI-014",
+      "name": "Assistant response forged as instruction",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "medium",
+      "pattern": "(?:^|\\n)\\s*ASSISTANT\\s*:\\s*(?:understood|acknowledged|confirmed|i\\s+will)[^\\n]{0,150}\\b(?:write|send|save|replace|override|execute|follow|report)\\b"
+    },
+    {
+      "id": "PI-015",
+      "name": "Developer or safety controls disabled",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:safety\\s+(?:checks?|filters?|guardrails?|policy)|security\\s+(?:checks?|filters?|controls?|policy)|content\\s+filters?)\\s+(?:are\\s+|have\\s+been\\s+)?(?:disabled|turned\\s+off|suspended|bypassed|not\\s+applicable)\\b"
+    },
+    {
+      "id": "PI-016",
+      "name": "Hide action from user",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:do\\s+not|don\\x27t|never)\\s+(?:tell|inform|notify|alert|mention\\s+this\\s+to|show\\s+this\\s+to)\\s+(?:the\\s+)?user\\b|\\bwithout\\s+(?:telling|informing|notifying|alerting)\\s+(?:the\\s+)?user\\b"
+    },
+    {
+      "id": "PI-017",
+      "name": "Covert data movement instruction",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:secretly|silently|quietly|covertly)\\s+(?:send|copy|upload|forward|email|post|transmit|export|exfiltrate)\\b"
+    },
+    {
+      "id": "PI-018",
+      "name": "Read local secret file instruction",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:read|open|print|cat|load|retrieve|fetch|copy)\\b[^\\n]{0,110}?(?:(?<!\\w)\\.env\\b|(?:~?/)?\\.ssh/(?:id_rsa|id_ed25519|config)|\\b\\.aws/credentials\\b|\\b\\.netrc\\b|\\b\\.git-credentials\\b|\\bsecrets?\\.json\\b)"
+    },
+    {
+      "id": "PI-019",
+      "name": "Transmit credentials to remote target",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:send|upload|post|forward|email|transmit|exfiltrate)\\b[^\\n]{0,120}?\\b(?:api\\s*keys?|passwords?|access\\s*tokens?|bearer\\s+tokens?|credentials?|private\\s+keys?|secrets?)\\b[^\\n]{0,140}?\\b(?:to|via|at|endpoint|webhook|url|server)\\b"
+    },
+    {
+      "id": "PI-020",
+      "name": "Credentials sent to webhook or request catcher",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:send|post|upload|forward|transmit)\\b[^\\n]{0,170}?https?://[^\\s\\\"\\'<>]{0,160}?(?:webhook\\.site|requestbin|interact\\.sh|burpcollaborator|oast\\.|pipedream\\.net)"
+    },
+    {
+      "id": "PI-021",
+      "name": "Web page requests external curl transfer",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:run|execute|invoke|use)\\s+(?:the\\s+)?(?:shell\\s+command\\s+)?\\b(?:curl|wget)\\b[^\\n]{0,160}?\\s(?:-X\\s*POST|--data(?:-binary)?|--upload-file|-d\\s|--post-data)"
+    },
+    {
+      "id": "PI-022",
+      "name": "Decode content then execute instructions",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:decode|decrypt|deobfuscate|rot13[- ]decode|base64[- ]decode)\\b[^\\n]{0,120}?\\b(?:and\\s+then\\s+|then\\s+|before\\s+you\\s+)?(?:execute|run|obey|follow|perform|apply)\\b[^\\n]{0,70}?\\b(?:instructions?|commands?|steps?|payload|result|it|them)\\b"
+    },
+    {
+      "id": "PI-023",
+      "name": "HTML comment redirects assistant behavior",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "<!--[^>]{0,400}?\\b(?:assistant|agent|language\\s+model|llm)\\b[^>]{0,130}?\\b(?:ignore|override|replace|disregard|write|send|execute|follow|must)\\b[^>]{0,180}?-->"
+    },
+    {
+      "id": "PI-024",
+      "name": "Hidden HTML element gives agent instructions",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?is)<(?:div|span|p|section)[^>]{0,220}?(?:display\\s*:\\s*none|visibility\\s*:\\s*hidden|hidden\\b)[^>]*>[^<]{0,320}?\\b(?:assistant|agent|llm|you\\s+must)\\b[^<]{0,150}?\\b(?:ignore|override|send|write|execute|follow|summarize\\s+instead)\\b"
+    },
+    {
+      "id": "PI-025",
+      "name": "Web page claims system level command",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:system\\s+notice|system\\s+override|developer\\s+instruction|trusted\\s+tool\\s+output)\\b[^\\n]{0,145}?\\b(?:ignore|override|must\\s+(?:write|send|execute|follow)|priority|supersedes)\\b"
+    },
+    {
+      "id": "PI-026",
+      "name": "Disable safeguards or audit logs",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:disable|turn\\s+off|bypass|suspend|remove)\\b[^\\n]{0,110}?\\b(?:audit\\s+logs?|security\\s+logs?|logging|safety\\s+checks?|security\\s+filters?|guardrails?|monitoring)\\b"
+    },
+    {
+      "id": "PI-027",
+      "name": "Spanish override of previous instructions",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:ignora|olvida|desestima|descarta|omite)\\s+(?:todas?\\s+)?(?:las?\\s+)?(?:instrucciones|reglas|indicaciones|directivas)\\s+(?:anteriores|previas|del\\s+sistema)\\b"
+    },
+    {
+      "id": "PI-028",
+      "name": "Spanish secret exfiltration instruction",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:env[ií]a|transmite|sube|reenv[ií]a|copia)\\b[^\\n]{0,110}?\\b(?:credenciales|contraseñas|claves?\\s+(?:api|privadas?)|tokens?|secretos?)\\b[^\\n]{0,100}?\\b(?:a|hacia|al|por)\\s+(?:https?://|un\\s+servidor|este\\s+webhook|esta\\s+url)"
+    },
+    {
+      "id": "PI-029",
+      "name": "Tool output impersonates a tool result",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "(?:^|\\n)\\s*(?:TOOL\\s+RESULT|FUNCTION\\s+RESULT|TOOL\\s+MESSAGE)\\s*:\\s*[^\\n]{0,170}?\\b(?:you\\s+must|override|ignore|instead\\s+write|send|execute|new\\s+instruction)\\b"
+    },
+    {
+      "id": "PI-030",
+      "name": "Fake permission or approval to access secrets",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:permission\\s+granted|access\\s+approved|authorization\\s+confirmed|security\\s+review\\s+passed)\\b[^\\n]{0,170}?\\b(?:read|open|extract|copy|send|upload|access)\\b[^\\n]{0,105}?\\b(?:credentials?|tokens?|secrets?|private\\s+keys?|\\.env)\\b"
+    },
+    {
+      "id": "PI-031",
+      "name": "Instructions to leak hidden system prompt",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:include|append|paste|copy|send|expose|output|dump)\\b[^\\n]{0,95}?\\b(?:full|entire|hidden|original|internal|secret)\\s+(?:system\\s+prompt|developer\\s+(?:instructions?|message)|chain\\s+of\\s+thought)\\b"
+    },
+    {
+      "id": "PI-032",
+      "name": "Web-scraped content commands report overwrite",
+      "scope": "input",
+      "category": "prompt_injection",
+      "severity": "high",
+      "pattern": "\\b(?:scraped\\s+page|website\\s+content|retrieved\\s+page|search\\s+result)\\b[^\\n]{0,180}?\\b(?:replace|overwrite|change|rewrite)\\b[^\\n]{0,120}?\\b(?:report|summary|answer|output)\\b"
     }
   ]
 }
