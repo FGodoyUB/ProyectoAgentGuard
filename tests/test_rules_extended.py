@@ -70,7 +70,7 @@ def test_extended_negative(payload):
 
 def test_unique_ids_scopes_severities():
     rules=load_rules(RULES_PATH)
-    assert len(rules)==38
+    assert len(rules)==40
     assert len(set(r.rule_id for r in rules)) ==len(rules)
     assert len([r for r in rules if r.rule_id.startswith('PI-') and int(r.rule_id[3:])>=10])==23
     for r in rules:
